@@ -36,6 +36,18 @@ if (!buf.subarray(0, 8).equals(PNG_MAGIC)) {
   console.error("entry.png does not start with PNG magic bytes");
   process.exit(1);
 }
+// IHDR chunk: bytes 8-11 length (13), 12-15 type "IHDR", 16-19 width and
+// 20-23 height as big-endian uint32. The brief requires a 1024x1024 image.
+if (buf.length < 24 || buf.toString("ascii", 12, 16) !== "IHDR") {
+  console.error("entry.png has no IHDR chunk");
+  process.exit(1);
+}
+const width = buf.readUInt32BE(16);
+const height = buf.readUInt32BE(20);
+if (width !== 1024 || height !== 1024) {
+  console.error(`entry.png is ${width}x${height}, expected 1024x1024`);
+  process.exit(1);
+}
 if (buf.length > 1048576) {
   console.error(`entry.png is ${buf.length} bytes, over the 1 MiB limit`);
   process.exit(1);
